@@ -1,4 +1,4 @@
-using Es.Riam.Gnoss.Util.General;
+ï»¿using Es.Riam.Gnoss.Util.General;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Hosting;
 using Serilog;
@@ -37,7 +37,7 @@ namespace Gnoss.Web.IdentityServer
                 .ConfigureServices((context, services) =>
                 {
                     LoggingService.SuscribirCambios(context, _startupLogger);
-                    _startupLogger.Information("Suscripción a cambios de configuración registrada");
+                    _startupLogger.Information("SuscripciÃ³n a cambios de configuraciÃ³n registrada");
                 })
                 .ConfigureWebHostDefaults(webBuilder =>
                 {
