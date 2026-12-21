@@ -4,44 +4,44 @@ using Microsoft.Extensions.Hosting;
 using Serilog;
 using System;
 
-namespace Gnoss.Web.IdentityServer
-{
-    public class Program
-    {
-        private static ILogger _startupLogger;
-        public static void Main(string[] args)
-        {
-            _startupLogger = LoggingService.ConfigurarBasicStartupSerilog().CreateBootstrapLogger().ForContext<Program>();
-            try
-            {
-                CreateHostBuilder(args).Build().Run();
-            }
-            catch (Exception ex)
-            {
-                _startupLogger.Fatal(ex, "Error fatal durante el arranque");
-            }
-            finally
-            {
-                (_startupLogger as IDisposable)?.Dispose();
-                Log.CloseAndFlush(); // asegura que se escriben todos los logs pendientes
-            }
-        }
+namespace Gnoss.Web.IdentityServer;
 
-        public static IHostBuilder CreateHostBuilder(string[] args) =>
-            Host.CreateDefaultBuilder(args)
-                .ConfigureAppConfiguration((hostContext, config) =>
-                {
-                    LoggingService.ConfigurarSeguimientoFicheros(hostContext, config, _startupLogger);
-                })
-                .UseSerilog((context, services, configuration) => LoggingService.ConfigurarSerilog(context.Configuration, services, configuration))
-                .ConfigureServices((context, services) =>
-                {
-                    LoggingService.SuscribirCambios(context, _startupLogger);
-                    _startupLogger.Information("Suscripción a cambios de configuración registrada");
-                })
-                .ConfigureWebHostDefaults(webBuilder =>
-                {
-                    webBuilder.UseStartup<Startup>();
-                });
+public class Program
+{
+    private static ILogger _startupLogger;
+
+    public static void Main(string[] args)
+    {
+        _startupLogger = LoggingService.ConfigurarBasicStartupSerilog().CreateBootstrapLogger().ForContext<Program>();
+        try
+        {
+            CreateHostBuilder(args).Build().Run();
+        }
+        catch (Exception ex)
+        {
+            _startupLogger.Fatal(ex, "Error fatal durante el arranque");
+        }
+        finally
+        {
+            (_startupLogger as IDisposable)?.Dispose();
+            Log.CloseAndFlush(); // asegura que se escriben todos los logs pendientes
+        }
     }
+
+    public static IHostBuilder CreateHostBuilder(string[] args) =>
+        Host.CreateDefaultBuilder(args)
+            .ConfigureAppConfiguration((hostContext, config) =>
+            {
+                LoggingService.ConfigurarSeguimientoFicheros(hostContext, config, _startupLogger);
+            })
+            .UseSerilog((context, services, configuration) => LoggingService.ConfigurarSerilog(context.Configuration, services, configuration))
+            .ConfigureServices((context, services) =>
+            {
+                LoggingService.SuscribirCambios(context, _startupLogger);
+                _startupLogger.Information("Suscripción a cambios de configuración registrada");
+            })
+            .ConfigureWebHostDefaults(webBuilder =>
+            {
+                webBuilder.UseStartup<Startup>();
+            });
 }
